@@ -1,4 +1,5 @@
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const APP_STORAGE_LIMIT = 9 * 1024 * 1024 * 1024;
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const COOKIE = "mvc_session";
 
@@ -80,6 +81,8 @@ export default {
       const length = Number(request.headers.get("Content-Length") || 0);
       if (!type.startsWith("video/")) return json({ error: "Зөвхөн видео файл зөвшөөрнө." }, 415);
       if (length > MAX_FILE_SIZE) return json({ error: "Видео 50 MB-аас бага байх ёстой." }, 413);
+      const usage = await env.DB.prepare("SELECT COALESCE(SUM(size_bytes), 0) AS used FROM videos").first();
+      if (length && Number(usage?.used || 0) + length > APP_STORAGE_LIMIT) return json({ error: "Үнэгүй багцын 9 GB хязгаарт хүрсэн байна. Эхлээд хуучин видео устгана уу." }, 413);
       if (!request.body) return json({ error: "Файл хоосон байна." }, 400);
       const id = crypto.randomUUID();
       const key = "private/" + id;
@@ -88,6 +91,8 @@ export default {
         const head = await env.VIDEOS.head(key);
         const actualSize = head?.size ?? length;
         if (actualSize > MAX_FILE_SIZE) { await env.VIDEOS.delete(key); return json({ error: "Видео 50 MB-аас хэтэрлээ." }, 413); }
+        const latestUsage = await env.DB.prepare("SELECT COALESCE(SUM(size_bytes), 0) AS used FROM videos").first();
+        if (Number(latestUsage?.used || 0) + actualSize > APP_STORAGE_LIMIT) { await env.VIDEOS.delete(key); return json({ error: "Үнэгүй багцын 9 GB хязгаарт хүрсэн байна. Эхлээд хуучин видео устгана уу." }, 413); }
         await env.DB.prepare("INSERT INTO videos (id, object_key, file_name, size_bytes, mime_type) VALUES (?, ?, ?, ?, ?)").bind(id, key, name, actualSize, type).run();
         return json({ ok: true, id, size: actualSize }, 201);
       } catch (e) {
