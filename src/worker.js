@@ -123,7 +123,10 @@ export default {
         headers.set("Content-Type", video.mime_type || "application/octet-stream");
         headers.set("Accept-Ranges", "bytes");
         headers.set("Cache-Control", "private, no-store");
-        headers.set("Content-Disposition", (url.searchParams.has("download") ? "attachment" : "inline") + '; filename="' + video.file_name.replace(/["\\]/g, "_") + '"');
+        const disposition = url.searchParams.has("download") ? "attachment" : "inline";
+        const asciiName = video.file_name.replace(/[^\x20-\x7E]/g, "_").replace(/["\\]/g, "_");
+        const encodedName = encodeURIComponent(video.file_name).replace(/['()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+        headers.set("Content-Disposition", disposition + '; filename="' + asciiName + '"; filename*=UTF-8\'\'' + encodedName);
         headers.set("Content-Length", String(range ? range.length : video.size_bytes));
         if (range) headers.set("Content-Range", "bytes " + range.offset + "-" + (range.offset + range.length - 1) + "/" + video.size_bytes);
         return new Response(request.method === "HEAD" ? null : object.body, { status, headers });
