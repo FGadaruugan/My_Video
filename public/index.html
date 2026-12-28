@@ -15,11 +15,11 @@ button,input{font:inherit}button{border:1px solid transparent;border-radius:11px
 <section id="login" class="card auth"><h1>Welcome back</h1><p class="muted">Өөрийн private video cloud-д нэвтэрнэ үү.</p><label class="field" for="password">Нууц үг</label><input id="password" type="password" autocomplete="current-password" placeholder="Cloud password"><div class="row" style="justify-content:flex-start;margin-top:16px"><button id="loginBtn">Нэвтрэх</button></div><p id="loginMsg" class="message"></p></section>
 <section id="app" class="hidden">
 <div class="hero"><h1>My Library</h1><div class="sub">Таны хувийн видеонууд нэг дор.</div></div>
-<div class="stats"><div class="stat"><span class="muted">Нийт видео</span><b id="count">0</b></div><div class="stat"><span class="muted">Ашигласан зай</span><b id="used">0 MB</b></div><div class="stat"><span class="muted">Эхний багцын хязгаар</span><b>10 GB</b></div></div>
+<div class="stats"><div class="stat"><span class="muted">Нийт видео</span><b id="count">0</b></div><div class="stat"><span class="muted">Ашигласан зай</span><b id="used">0 MB</b></div><div class="stat"><span class="muted">Эхний багцын хязгаар</span><b>9 GB</b></div></div>
 <div class="toolbar"><div><h2>Таны видеонууд</h2><div id="status" class="sub">Бэлэн</div></div><div class="row"><div class="upload"><input id="file" type="file" accept="video/*"> <button type="button" id="chooseBtn">＋ Видео нэмэх</button></div><button class="secondary" id="refreshBtn">↻</button><button class="danger" id="logoutBtn">Гарах</button></div></div>
 <div id="list" class="empty">🎞️<br><b>Одоогоор видео алга</b><br>Эхний видеогоо нэмээрэй.</div>
 </section>
-<div class="notice"><b>Үнэгүй багц:</b> Cloudflare R2-ийн эхний үнэгүй хадгалалт 10 GB-сарын хэмжээнд хязгаартай. Видео upload-ийн эхний хувилбарын дээд хэмжээ 50 MB. 200 GB үнэгүй хадгалалт биш. Хэмжээнээс хэтэрвэл upload зогсоно; автоматаар төлбөртэй болгохгүй.</div>
+<div class="notice"><b>Үнэгүй багц:</b> Cloudflare R2-ийн үнэгүй 10 GB-сарын хязгаараас доогуур байлгахын тулд энэ app 9 GB хадгалалтын дээд хязгаартай. Видео upload-ийн эхний хувилбарын дээд хэмжээ 50 MB. 200 GB үнэгүй хадгалалт биш. Хэмжээнээс хэтэрвэл upload зогсоно; автоматаар төлбөртэй болгохгүй.</div>
 <footer>My Video Cloud · Private R2 bucket · Password-protected session · Built for personal use</footer>
 </main>
 <script>
