@@ -79,12 +79,12 @@ export default {
       const type = request.headers.get("Content-Type") || "application/octet-stream";
       const length = Number(request.headers.get("Content-Length") || 0);
       if (!type.startsWith("video/")) return json({ error: "Зөвхөн видео файл зөвшөөрнө." }, 415);
-      if (!length || length > MAX_FILE_SIZE) return json({ error: "Видео 50 MB-аас бага байх ёстой." }, 413);
+      if (length > MAX_FILE_SIZE) return json({ error: "Видео 50 MB-аас бага байх ёстой." }, 413);
       if (!request.body) return json({ error: "Файл хоосон байна." }, 400);
       const id = crypto.randomUUID();
       const key = "private/" + id;
       try {
-        await env.VIDEOS.put(key, request.body, { httpMetadata: { contentType: type, cacheControl: "private, no-store" }, customMetadata: { fileName: name } });
+        let received = 0;\n        const limitedBody = request.body.pipeThrough(new TransformStream({ transform(chunk, controller) { received += chunk.byteLength; if (received > MAX_FILE_SIZE) throw new Error("FILE_TOO_LARGE"); controller.enqueue(chunk); } }));\n        await env.VIDEOS.put(key, limitedBody, { httpMetadata: { contentType: type, cacheControl: "private, no-store" }, customMetadata: { fileName: name } });
         const head = await env.VIDEOS.head(key);
         const actualSize = head?.size ?? length;
         if (actualSize > MAX_FILE_SIZE) { await env.VIDEOS.delete(key); return json({ error: "Видео 50 MB-аас хэтэрлээ." }, 413); }
@@ -92,7 +92,7 @@ export default {
         return json({ ok: true, id, size: actualSize }, 201);
       } catch (e) {
         await env.VIDEOS.delete(key);
-        return json({ error: "Upload хадгалахад алдаа гарлаа: " + (e?.message || "unknown") }, 500);
+        if (received > MAX_FILE_SIZE || e?.message === "FILE_TOO_LARGE") return json({ error: "Видео 50 MB-аас хэтэрлээ." }, 413);\n        return json({ error: "Upload хадгалахад алдаа гарлаа: " + (e?.message || "unknown") }, 500);
       }
     }
     const match = url.pathname.match(/^\/api\/videos\/([0-9a-f-]+)(?:\/(content))?$/i);
